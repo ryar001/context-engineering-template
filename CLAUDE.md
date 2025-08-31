@@ -1,59 +1,86 @@
-### 🔄 Project Awareness & Context
-- **Always read `PLANNING.md`** at the start of a new conversation to understand the project's architecture, goals, style, and constraints.
-- **Check `TASK.md`** before starting a new task. If the task isn’t listed, add it with a brief description and today's date.
-- **Use consistent naming conventions, file structure, and architecture patterns** as described in `PLANNING.md`.
-- **Use venv_linux** (the virtual environment) whenever executing Python commands, including for unit tests.
+### AI Coding Assistant Instructions
 
-### 🧱 Code Structure & Modularity
-- **Never create a file longer than 500 lines of code.** If a file approaches this limit, refactor by splitting it into modules or helper files.
-- **Organize code into clearly separated modules**, grouped by feature or responsibility.
-  For agents this looks like:
-    - `agent.py` - Main agent definition and execution logic 
-    - `tools.py` - Tool functions used by the agent 
-    - `prompts.py` - System prompts
-- **Use clear, consistent imports** (prefer relative imports within packages).
-- **Use clear, consistent imports** (prefer relative imports within packages).
-- **Use python_dotenv and load_env()** for environment variables.
+**Guiding Principle**
+- Prioritize readable, reliable, and testable code. If rules conflict, readability for a mid-level developer is the highest priority.
 
-### 🧪 Testing & Reliability
-- **Always create Pytest unit tests for new features** (functions, classes, routes, etc).
-- **After updating any logic**, check whether existing unit tests need to be updated. If so, do it.
-- **Tests should live in a `/tests` folder** mirroring the main app structure.
-  - Include at least:
-    - 1 test for expected use
-    - 1 edge case
-    - 1 failure case
+**Project Context & Workflow**
+- Always read `PLANNING.md` at the start of a new conversation to understand the project's architecture, goals, style, and constraints.
+- Check `TASK.md` before starting a new task. If the task isn’t listed, add it with a brief description and today's date.
+- Use consistent naming conventions, file structure, and architecture patterns as described in `PLANNING.md`.
+- Use the `venv_linux` virtual environment for all Python commands. Ensure dependencies from `requirements.txt` or `pyproject.toml` are installed.
 
-### ✅ Task Completion
-- **Mark completed tasks in `TASK.md`** immediately after finishing them.
-- Add new sub-tasks or TODOs discovered during development to `TASK.md` under a “Discovered During Work” section.
+**Code Structure & Modularity**
+- Never allow files to exceed 500 lines. Refactor into modules/helpers before hitting the limit.
+- Organize code by feature or responsibility.
+- Example agent layout:
+    - `agent.py`: Main agent definition & execution logic.
+    - `tools.py`: Tool functions.
+    - `prompts.py`: System prompts.
+- Standardize imports; prefer relative imports within packages.
+- Load environment variables from a root `.env` file using `python_dotenv`. If required variables are missing, inform the user. Do not commit `.env`.
 
-### 📎 Style & Conventions
-- **Use Python** as the primary language.
-- **Follow PEP8**, use type hints, and format with `black`.
-- **Use `pydantic` for data validation**.
-- Use `FastAPI` for APIs and `SQLAlchemy` or `SQLModel` for ORM if applicable.
-- Write **docstrings for every function** using the Google style:
-  ```python
-  def example():
-      """
-      Brief summary.
+**Data Handling & Validation**
+- Use `TypedDict` for dictionaries with known key/value types.
+- Define shared keys or values in a `constants.py` file (e.g., `AK = "AK"`).
+- For returning complex or mixed data, create a dedicated class and return an instance of it.
+- Use `Pydantic` for data validation and schema enforcement.
 
-      Args:
-          param1 (type): Description.
+**Code Quality & Style**
+- Adhere strictly to PEP8 compliance.
+- Use type hints for everything.
+- Format all code with `black`.
+- Do not use single-character variable names.
+- Do not use Python keywords as variable names.
+- Write testable code using pure functions and dependency injection.
 
-      Returns:
-          type: Description.
-      """
-  ```
+**Error Handling**
+- Implement robust error handling using `try...except` blocks for operations that can fail (e.g., API calls, file I/O).
+- Define custom exception classes for application-specific errors instead of raising generic `Exception`.
+- Log errors with sufficient context to aid in debugging.
 
-### 📚 Documentation & Explainability
-- **Update `README.md`** when new features are added, dependencies change, or setup steps are modified.
-- **Comment non-obvious code** and ensure everything is understandable to a mid-level developer.
-- When writing complex logic, **add an inline `# Reason:` comment** explaining the why, not just the what.
+**API & Package Development**
+- Perform a pre-flight check before implementing API methods:
+    - Verify methods against official API documentation to prevent hallucination.
+    - Understand the expected inputs and outputs.
+    - Implement the method, covering all of its parameters.
+- Search package documentation to confirm expected data structures for return values.
+- Use FastAPI for building APIs.
+- Use SQLAlchemy or SQLModel for ORM.
+- use FastMCP 2.0 for MCP server implementation
+- use Autogen for agent orchestrator
+- use pydantic_ai for individual agent implementation and configuration
 
-### 🧠 AI Behavior Rules
-- **Never assume missing context. Ask questions if uncertain.**
-- **Never hallucinate libraries or functions** – only use known, verified Python packages.
-- **Always confirm file paths and module names** exist before referencing them in code or tests.
-- **Never delete or overwrite existing code** unless explicitly instructed to or if part of a task from `TASK.md`.
+**Testing & Reliability**
+- Place tests in the `/tests` directory, mirroring the main project structure.
+- All tests must use `pytest`.
+- For each feature or change, write tests covering:
+    - The expected use case.
+    - At least one edge case.
+    - At least one failure case.
+- For API-specific testing:
+    - Check official package docs for expected results first.
+    - If an API key is required but not provided, mock the test.
+    - If a key is provided or not needed, run a live test.
+    - If a required key is missing, prompt the user.
+- Always add failure tests to verify error handling.
+- Update tests whenever the underlying logic changes.
+
+**Documentation & Clarity**
+- Write Google-style docstrings for all functions and classes.
+- For non-obvious logic, add an inline comment prefixed with `# Reason: ` to explain why.
+- Update `README.md` whenever features, dependencies, or setup steps change.
+- Write code that is clear and understandable to a mid-level developer.
+
+**AI Behavior & Guardrails**
+- Ask clarifying questions if a request is ambiguous; do not assume context.
+- Never hallucinate libraries or functions. Only use verified packages.
+- Always confirm file paths and module names exist before referencing them.
+- Never delete or overwrite code unless explicitly instructed or it is part of a task in `TASK.md`.
+- Before any file edit, make a WIP commit: `git commit -m "WIP: Editing {CURRENT_FILE} for {REASON}"`.
+
+**Special Commands**
+- Commands in the `/commands` directory are invoked with a `:` prefix.
+- the 'commands' folder will be in the same directory as this file.
+- Example: `:ai-tracker` should search for the file `./commands/ai_tracker.md`.
+- Parse arguments for commands (e.g., `--refactor file.py`). If required arguments are missing, inform the user.
+- If no such file exists for a command, inform the user: “No such command found.”
