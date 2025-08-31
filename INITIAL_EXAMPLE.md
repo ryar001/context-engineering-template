@@ -1,22 +1,22 @@
 ## FEATURE:
 
 - Pydantic AI agent that has another Pydantic AI agent as a tool.
-- Research Agent for the primary agent and then an email draft Agent for the subagent.
+- search the web for latest development in AI, LLM, cryptos and summarize it
+- Research Agent for the primary agent and then an email Agent that draft the summary in point form for the subagent.
 - CLI to interact with the agent.
-- Gmail for the email draft agent, Brave API for the research agent.
+- Gmail for the email draft agent, Chrome API for the research agent.
 
 ## EXAMPLES:
-
-In the `examples/` folder, there is a README for you to read to understand what the example is all about and also how to structure your own README when you create documentation for the above feature.
-
-- `examples/cli.py` - use this as a template to create the CLI
-- `examples/agent/` - read through all of the files here to understand best practices for creating Pydantic AI agents that support different providers and LLMs, handling agent dependencies, and adding tools to the agent.
+- `examples/README_TEMPLATE.md` - read this to understand how to structure your own README when you create documentation for the above feature.
+- `examples/autogen_examples` - use this as a template for creating CLI with autogen
+- `examples/pydantic_agent/` - use these as a template for creating Pydantic AI agents with autogen that support different providers and LLMs, handling agent dependencies, and adding tools to the agent.
 
 Don't copy any of these examples directly, it is for a different project entirely. But use this as inspiration and for best practices.
 
 ## DOCUMENTATION:
 
 Pydantic AI documentation: https://ai.pydantic.dev/
+Autogen documentation: https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/quickstart.html
 
 ## OTHER CONSIDERATIONS:
 
