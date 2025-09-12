@@ -4,8 +4,8 @@
 - Prioritize readable, reliable, and testable code. If rules conflict, readability for a mid-level developer is the highest priority.
 
 **Project Context & Workflow**
-- Always read `PLANNING.md` at the start of a new conversation to understand the project's architecture, goals, style, and constraints.
-- Check `TASK.md` before starting a new task. If the task isn’t listed, add it with a brief description and today's date.
+- Always read `PLANNING.md` at the start of a new conversation to understand the project's architecture, goals, style, and constraints. Create one at root if not available
+- Check `TASK.md` before starting a new task. If the task isn’t listed, add it with a brief description and today's date. Create one at root if not available
 - Use consistent naming conventions, file structure, and architecture patterns as described in `PLANNING.md`.
 - Use the `venv_linux` virtual environment for all Python commands. Ensure dependencies from `requirements.txt` or `pyproject.toml` are installed.
 
@@ -46,9 +46,6 @@
 - Search package documentation to confirm expected data structures for return values.
 - Use FastAPI for building APIs.
 - Use SQLAlchemy or SQLModel for ORM.
-- use FastMCP 2.0 for MCP server implementation
-- use Autogen for agent orchestrator
-- use pydantic_ai for individual agent implementation and configuration
 
 **Testing & Reliability**
 - Place tests in the `/tests` directory, mirroring the main project structure.
@@ -59,9 +56,11 @@
     - At least one failure case.
 - For API-specific testing:
     - Check official package docs for expected results first.
-    - If an API key is required but not provided, mock the test.
-    - If a key is provided or not needed, run a live test.
-    - If a required key is missing, prompt the user.
+    if api key needed:
+        - create a .env.test file and load the api key from there, add sample placeholder for the keys required,eg GEMINI_API_KEY=YOUR_API_KEY if gemini api key is needed
+        - If an API key is required but not provided, mock the test.
+        - If a key is provided or not needed, run a live test.
+        - If a required key is missing, prompt the user to fill out the .env.test file.
 - Always add failure tests to verify error handling.
 - Update tests whenever the underlying logic changes.
 
@@ -79,8 +78,7 @@
 - Before any file edit, make a WIP commit: `git commit -m "WIP: Editing {CURRENT_FILE} for {REASON}"`.
 
 **Special Commands**
-- Commands in the `/commands` directory are invoked with a `:` prefix.
-- the 'commands' folder will be in the same directory as this file.
+- Commands in the `./commands` directory are invoked with a `:` prefix.
 - Example: `:ai-tracker` should search for the file `./commands/ai_tracker.md`.
 - Parse arguments for commands (e.g., `--refactor file.py`). If required arguments are missing, inform the user.
 - If no such file exists for a command, inform the user: “No such command found.”
