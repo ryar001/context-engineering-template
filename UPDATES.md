@@ -1,3 +1,5 @@
+Got it. Thanks for the context
+
 # Project Updates
 
 ## 2025-08-31
