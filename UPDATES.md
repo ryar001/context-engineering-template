@@ -1,3 +1,13 @@
+## 2025-09-17
+
+### Refactor
+
+#### `automation_scripts/ai-tracker.sh`
+
+- Enhanced the prompts used for `gemini` to be more detailed and structured, including roles, context, and explicit instructions for better output quality.
+- Simplified file path logic by removing the `PROJECT_ROOT` variable and assuming `UPDATES.md` is in the current directory.
+- Updated the script to directly reference `UPDATES.md` for all file operations and the `git add` command.
+
 Got it. I have the user's editor context. I will now read `GEMINI.md` to understand the project's guidelines.I am unable to access the `GEMINI.md` file because it is outside of my designated workspace. I will try to locate the file using a different tool.I am unable to access necessary files. My workspace is restricted to `/Users/jokerssd/Documents/context-engineering-template/automation_scripts`, but essential files like `GEMINI.md`, `PLANNING.md`, and `TASK.md` are in the parent directory.
 
 Please either move these files into my workspace or expand my workspace to include `/Users/jokerssd/Documents/context-engineering-template`.

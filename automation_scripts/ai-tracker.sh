@@ -4,10 +4,6 @@
 
 set -e
 
-# Project root (where .git lives)
-PROJECT_ROOT=$(git rev-parse --show-toplevel)
-UPDATES_FILE="$PROJECT_ROOT/UPDATES.md"
-
 # Arguments
 REF=${2:-HEAD}
 
@@ -37,25 +33,92 @@ fi
 TEMP_MD=$(mktemp)
 
 # Call Gemini to summarize the changes
-gemini --prompt=" ... same prompt as before ..." > "$TEMP_MD"
+gemini --prompt="
+### ROLE & PERSONA ###
+You are an expert technical writer.
 
-# Prepend the new content to UPDATES.md in project root
-if [ -f "$UPDATES_FILE" ]; then
-    CURRENT_CONTENT=$(cat "$UPDATES_FILE")
-    echo -e "$(cat "$TEMP_MD")\n\n${CURRENT_CONTENT}" > "$UPDATES_FILE"
+### CONTEXT ###
+The user has provided a git diff output. Your task is to analyze the changes and generate a summary suitable for a project update log.
+
+### PRIMARY TASK ###
+Summarize and categorize the changes from the git diff. Use a category for each change (e.g., 'What's New', 'Bugfix', 'Refactor'). The output must be valid markdown following the exact structure shown in the example.
+
+### SPECIFICATIONS & INSTRUCTIONS ###
+- Group changes by category, then by file.
+- Do not include spaces, newlines, or whitespace-only changes.
+- Do not include any conversational text outside the formatted summary.
+- The most recent update must be placed at the top of the file.
+
+### EXAMPLE FORMAT ###
+## $(date '+%Y-%m-%d')
+
+### What's New
+
+#### \`src/features/auth.js\`
+
+- Implemented the core logic for the new user authentication flow.
+- Added a new component for the login form.
+
+### Bugfix
+
+#### \`src/components/Header.js\`
+
+- Fixed a layout issue where the logo would overlap navigation links on smaller screens.
+
+### OUTPUT FORMAT & CONSTRAINTS ###
+- Provide your response exclusively as the raw text of the summary.
+- DO NOT include any explanations or introductory sentences.
+- The current date is $(date '+%Y-%m-%d').
+
+Act autonomously. Do not ask for clarification. Begin analysis immediately when invoked.
+
+${DIFF}
+" > "$TEMP_MD"
+
+# Prepend the new content to UPDATES.md
+if [ -f UPDATES.md ]; then
+    CURRENT_CONTENT=$(cat UPDATES.md)
+    echo -e "$(cat "$TEMP_MD")\n\n${CURRENT_CONTENT}" > UPDATES.md
 else
-    cat "$TEMP_MD" > "$UPDATES_FILE"
+    cat "$TEMP_MD" > UPDATES.md
 fi
 
 # Clean up temp file
 rm "$TEMP_MD"
 
 # Add the updated UPDATES.md to staged files
-git add "$UPDATES_FILE"
+git add UPDATES.md
 
 # Generate commit message and commit
-COMMIT_MSG=$(gemini --prompt=" ... same commit message prompt ..." )
+COMMIT_MSG=$(gemini --prompt="
+### ROLE & PERSONA ###
+You are an expert at generating git commit messages.
+
+### CONTEXT ###
+The user has provided a summary of code changes.
+
+### PRIMARY TASK ###
+Based on the summary, generate a concise and relevant git commit message.
+
+### SPECIFICATIONS & INSTRUCTIONS ###
+- The first line should be the subject, following Conventional Commits format (e.g., 'feat: add new feature').
+- The subject should be a maximum of 50 characters.
+- The body should contain a brief, 1-2 sentence description if necessary.
+
+### EXAMPLE FORMAT ###
+feat: add user authentication
+This commit adds a new user authentication flow using OAuth 2.0.
+
+### OUTPUT FORMAT & CONSTRAINTS ###
+- Provide your response as the raw commit message.
+- Do not include any explanations or conversational text.
+
+Act autonomously. Do not ask for clarification. Begin analysis immediately when invoked.
+
+${DIFF}
+")
 
 git commit -m "$COMMIT_MSG"
 
-echo "Changes summarized, UPDATES.md updated in project root, and committed."
+echo "Changes summarized, UPDATES.md updated, and committed."
+
