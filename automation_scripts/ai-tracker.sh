@@ -4,6 +4,17 @@
 
 set -e
 
+# Check if inside a git repository
+if ! git rev-parse --is-inside-work-tree > /dev/null 2>&1;
+then
+    echo "Error: Not in a git repository."
+    exit 1
+fi
+
+# Get the root directory of the git repository
+GIT_ROOT=$(git rev-parse --show-toplevel)
+UPDATES_FILE="$GIT_ROOT/UPDATES.md"
+
 # Arguments
 REF=${2:-HEAD}
 
@@ -22,7 +33,7 @@ else
 fi
 
 # Get the diff output, filtering for non-code changes
-DIFF=$(eval "$DIFF_COMMAND" | grep -E '^(\+\+\+|---|\+|-|@@)' | grep -v '^[+ ]*$' | grep -v '^-*$')
+DIFF=$(eval "$DIFF_COMMAND" | grep -E '^(\+\+\+|---|\+|\-|@@)' | grep -v '^[+ ]*$' | grep -v '^-*$')
 
 if [ -z "$DIFF" ]; then
     echo "No relevant changes found. Exiting."
@@ -76,18 +87,18 @@ ${DIFF}
 " > "$TEMP_MD"
 
 # Prepend the new content to UPDATES.md
-if [ -f UPDATES.md ]; then
-    CURRENT_CONTENT=$(cat UPDATES.md)
-    echo -e "$(cat "$TEMP_MD")\n\n${CURRENT_CONTENT}" > UPDATES.md
+if [ -f "$UPDATES_FILE" ]; then
+    CURRENT_CONTENT=$(cat "$UPDATES_FILE")
+    echo -e "$(cat \"$TEMP_MD\")\n\n${CURRENT_CONTENT}" > "$UPDATES_FILE"
 else
-    cat "$TEMP_MD" > UPDATES.md
+    cat "$TEMP_MD" > "$UPDATES_FILE"
 fi
 
 # Clean up temp file
 rm "$TEMP_MD"
 
 # Add the updated UPDATES.md to staged files
-git add UPDATES.md
+git add "$UPDATES_FILE"
 
 # Generate commit message and commit
 COMMIT_MSG=$(gemini --prompt="
@@ -121,4 +132,3 @@ ${DIFF}
 git commit -m "$COMMIT_MSG"
 
 echo "Changes summarized, UPDATES.md updated, and committed."
-
