@@ -40,12 +40,14 @@
 
 **API & Package Development**
 - Perform a pre-flight check before implementing API methods:
-    - Verify methods against official API documentation to prevent hallucination.
+    - Verify methods against official API documentation to prevent hallucination,search the web if not provided the documentation or the link to the documentation.
     - Understand the expected inputs and outputs.
     - Implement the method, covering all of its parameters.
 - Search package documentation to confirm expected data structures for return values.
 - Use FastAPI for building APIs.
 - Use SQLAlchemy or SQLModel for ORM.
+- Use pydantic_ai for llm agent creation
+- Use langgraph for llm agent orchestration
 
 **Testing & Reliability**
 - Place tests in the `/tests` directory, mirroring the main project structure.

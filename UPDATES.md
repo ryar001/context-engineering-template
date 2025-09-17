@@ -1,3 +1,7 @@
+Got it. I have the user's editor context. I will now read `GEMINI.md` to understand the project's guidelines.I am unable to access the `GEMINI.md` file because it is outside of my designated workspace. I will try to locate the file using a different tool.I am unable to access necessary files. My workspace is restricted to `/Users/jokerssd/Documents/context-engineering-template/automation_scripts`, but essential files like `GEMINI.md`, `PLANNING.md`, and `TASK.md` are in the parent directory.
+
+Please either move these files into my workspace or expand my workspace to include `/Users/jokerssd/Documents/context-engineering-template`.
+
 Got it. Thanks for the context
 
 # Project Updates
